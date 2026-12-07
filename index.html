@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IE425 Sınav Soru Seti</title>
+<meta name="claude:search" content="Mühendislik ekonomisi dersi için haftalara göre seçilmiş, cevap anahtarlı alıştırma soru seti. Her soru kartında problem metni, puanlı alt sorular ve açılır cevaplar var; çözülen sorular işaretlenip ilerleme takip edilir. Günlük çalışma planı ve hafta sekmeleriyle düzenlenmiş bir sınav hazırlık çalışma kitabı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, odaklı bir çalışma kitabı — sınav öncesi masada açık duran soru föyü
+   IDEA: hocanın dağıttığı problem föyü + cevap anahtarı, kenarında tik kutuları
+   PICTURE: çalışma listesinin kendisi; üstte günlük plan şeridi ve ilerleme çubuğu
+   COLOUR and TYPE: derin yeşil zemin #00463c, beyaz, limon-beyaz #e6f5c8, mercan #ff6f59 vurgu; Inter Tight + Inter
+   LAYOUT: üst bant başlık+plan, hafta sekmeleri, tek sütun soru kartları */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1714);--ink:light-dark(#14201c,#e7efe9);--mute:light-dark(#5a6b64,#9fb3aa);--line:light-dark(#dfe7e3,#24332d);--card:light-dark(#ffffff,#15201c);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--soft:light-dark(#f3f8f1,#17251f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:900px;margin:0 auto}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--g);color:#fff}
+.top h1{font-size:clamp(30px,5vw,46px)}
+.top p{color:var(--lime);max-width:62ch;margin:12px 0 0}
+.prog{margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:12px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .4s}
+.prog b{font-family:"Inter Tight";font-size:22px;white-space:nowrap}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:22px}
+.day{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px 12px;color:#fff;text-align:left;min-height:44px}
+.day small{display:block;color:var(--lime);font-size:13px}
+.day span{display:block;font-weight:600;font-size:15px}
+.day em{font-style:normal;font-size:13px;opacity:.8}
+.day.on{background:var(--lime);color:var(--g)}.day.on small{color:var(--g)}
+</style>
+<header class="top band">
+ <div class="wrap">
+  <h1>IE425 sınav soru seti</h1>
+  <p>Siteden (origemus.com/ie425) seçilmiş 73 soru: her hafta, her soru kalıbından sınav seviyesinde (Level 3) bir tane. Zayıf olduğun Hafta 5'te Level 2 soruları da var. Önce kendin çöz, sonra cevabı aç.</p>
+  <div class="prog"><div class="bar"><i id="pbar"></i></div><b id="ptxt">0 / 73</b></div>
+  <div class="plan" id="plan"></div>
+ </div>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px)}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 16px;min-height:44px;font-size:15px}
+.tab.on{background:var(--g);border-color:var(--g);color:#fff}
+.tab small{opacity:.7;margin-left:6px}
+.uhead{margin:4px 0 8px}
+.uhead h2{font-size:clamp(26px,3.6vw,34px)}
+.uhead p{color:var(--mute);margin:8px 0 0;max-width:68ch}
+.tip{background:var(--soft);border-left:4px solid var(--coral);border-radius:8px;padding:12px 16px;margin:18px 0 6px;font-size:15px}
+</style>
+<nav class="tabs" aria-label="Haftalar"><div class="wrap" id="tabs"></div></nav>
+
+<style>
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px clamp(16px,3vw,26px);margin:18px 0}
+.q.done{border-color:var(--g);box-shadow:inset 4px 0 0 var(--g)}
+.qh{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.qh h3{font-size:20px}
+.meta{color:var(--mute);font-size:13px;margin-top:4px}
+.lv{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--lime);color:var(--g);margin-right:6px}
+.lv.l4{background:var(--coral);color:#fff}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--mute);cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--g)}
+.story{margin:14px 0 6px}
+ol.parts{margin:10px 0 0;padding-left:1.4em}
+ol.parts li{margin:8px 0}
+.pts{color:var(--mute);font-size:13px;white-space:nowrap}
+.draw{font-size:14px;color:var(--mute);margin:10px 0 0}
+details{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;color:var(--g);min-height:44px;display:flex;align-items:center}
+:root[data-theme=dark] summary{color:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) summary{color:var(--lime)}}
+.ans{display:grid;gap:8px;margin-top:6px}
+.a{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:15px}
+.a b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.a code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.a .r{font-weight:600}
+footer{color:var(--mute);font-size:14px}
+</style>
+<main class="band" style="padding-top:20px"><div class="wrap" id="main"></div></main>
+<footer class="band"><div class="wrap">Sorular ve cevaplar origemus.com/ie425 sitesindeki alıştırma bankasından alınmıştır. Her sorunun ilk maddesi olan "nakit akış diyagramını çiz" (4–5 puan) burada ayrıca yazılmadı; her soruya diyagramla başla. İşaretlerin sadece bu tarayıcıda saklanır.</div></footer>
+
+<script>
+{
+const U=[
+{t:"Hafta 1 · Temeller",d:"Basit ve bileşik faiz, nakit bakiyesi, borçlu/borç veren bakışı.",tip:"Soruda <b>simple</b> mı <b>compound</b> mı yazdığını işaretle. Basit: I = Pin. Bileşik: F = P(1+i)ⁿ."},
+{t:"Hafta 2 · Tek ödeme eşdeğerliği",d:"Ödemeleri F/P ve P/F ile aynı tarihe taşıyıp karşılaştırma.",tip:"Karşılaştırma tarihini (focal date) seç; ileri taşırken (1+i) ile çarp, geri taşırken böl."},
+{t:"Hafta 3 · Düzgün seriler",d:"P/A, A/P, F/A, A/F; kredi taksiti, birikim fonu, ertelenmiş seri, balon ödeme.",tip:"Seri Yıl s'de başlıyorsa P/A seriyi Yıl s−1'e getirir; sonra (P/F, i, s−1) ile Yıl 0'a indir."},
+{t:"Hafta 4 · Gradyan seriler",d:"Aritmetik (G) ve geometrik (g) artan/azalan seriler, ertelenmiş ve iki aşamalı seriler.",tip:"Aritmetik: A₁(P/A) + G(P/G). Geometrik: A₁[1−((1+g)/(1+i))ⁿ]/(i−g); i = g ise P = nA₁/(1+i)."},
+{t:"Hafta 5 · Faiz oranları ve enflasyon",d:"Nominal → efektif, ödeme periyoduna çevirme, sürekli bileşik, reel/cari para. Sınavda en çok puan kaybettiğin bölüm, o yüzden burada Level 2 soruları da var.",tip:"Önce oranı nakit akışının periyoduna çevir, n'yi aynı birimde say. Reel para ↔ reel oran, cari para ↔ piyasa oranı. Fisher: i_real = (1+i)/(1+f) − 1."},
+{t:"Hafta 6 · Bugünkü değer (PW)",d:"Eşdeğer maliyet, proje kabulü, ertelenmiş fayda, ortak çalışma süresi, oran duyarlılığı, FW.",tip:"Her kalemi işaretiyle (+ gelir, − gider) Yıl 0'a getir ve topla. Büyük PW'yi seç; tek proje için PW ≥ 0 ise kabul."},
+{t:"Hafta 7 · Yıllık ve gelecek değer (AW/FW)",d:"Proje AW, EUAC ve sermaye geri kazanımı, farklı ömürler, sabit ufuk, AW–FW eşdeğerliği.",tip:"Sermaye geri kazanımı CR = P(A/P,i,n) − S(A/F,i,n). Farklı ömürlerde tekrar edilebilirse her birinin kendi ömrü üzerinden AW'sini karşılaştır."}
+];
+const Q=[
+// ---- Hafta 1
+[0,2,"W1-2-08","Simple vs. compound workshop credit","A precision machining operator in Kayseri, Türkiye, is reviewing a proposal for its cnc turning centre. It borrows TRY 900,000 now and pays once after two years. A charges 34% simple interest annually. B charges 32% compound interest annually. Use the borrower viewpoint.",[
+["Find the final payment under A.",4,"F = P(1+in)","TRY 1,512,000.00"],
+["Find the final payment under B.",8,"F = P(1+i)^n","TRY 1,568,160.00"],
+["Which option has the lower final payment? Give the difference.",4,"higher − lower","A. Difference: TRY 56,160"]]],
+[0,3,"W1-3-01","Simple-interest service credit","A port operations operator in İzmir, Türkiye, is evaluating a project involving its container crane to address container handling delays. Under Option A the firm borrows TRY 7,632,000 now at 39.55% simple annual interest. Under Option B it borrows the same amount at 30.454% compound annual interest. Both options require one payment at Year 6. The payment ceiling is TRY 21,366,500.",[
+["Find the interest charged under Option A.",6,"I = Pin","TRY 18,110,736"],
+["Find the amount repaid under Option A.",10,"F = P + I","TRY 25,742,736"],
+["Find the Option B repayment.",5,"F = P(1+i)^n","TRY 37,616,879.16"],
+["Does Option A meet the ceiling? Give the difference.",4,"ceiling − Option A payment","No. Difference: TRY 4,376,236"]]],
+[0,3,"W1-3-02","Compound growth","An agricultural equipment operator in Konya, Türkiye, is evaluating a project involving its seeder assembly jig to address assembly rework. Under Option A the firm borrows TRY 946,600 now at 36.7% compound annual interest. Under Option B it borrows the same amount at 32.296% simple annual interest. Both options require one payment at Year 3. The payment ceiling is TRY 1,772,000.",[
+["Find the amount repaid under Option A.",6,"F = P + I","TRY 2,418,087.68"],
+["Find the interest charged under Option A.",10,"I = P[(1+i)^n − 1]","TRY 1,471,487.68"],
+["Find the Option B repayment.",5,"F = P(1+in)","TRY 1,863,741.81"],
+["Does Option A meet the ceiling? Give the difference.",4,"ceiling − Option A payment","No. Difference: TRY 646,087.68"]]],
+[0,3,"W1-3-03","Project cash balance","An industrial baking operator in Prague, Czechia, is evaluating a project involving its continuous bakery oven to address gas use and line downtime. It pays CZK 3,053,400 at signing and CZK 508,900 for installation at the end of Year 1. At Year 4 it receives CZK 975,400 in resale proceeds. Its total undiscounted cost allowance is CZK 3,223,000. Use a signed timeline and ignore the time value of money in this problem.",[
+["Find the total cash paid.",6,"purchase + installation","CZK 3,562,300"],
+["Find the undiscounted net cost.",10,"cash paid − cash received","CZK 2,586,900"],
+["Find the share of gross spending paid at signing.",5,"(purchase / gross spending) × 100","85.7143%"],
+["Does the plan meet the allowance? Give the difference.",4,"allowance − net cost","Yes. Difference: CZK 636,100"]]],
+[0,3,"W1-3-04","Borrower and lender viewpoints","A paper production operator in Dundee, United Kingdom, is evaluating a project involving its web winding equipment to address paper breakage. Under Option A the firm borrows £411,800 now at 6.3% compound annual interest. Under Option B it borrows the same amount at 6.93% simple annual interest. Both options require one payment at Year 5. The payment ceiling is £548,600. (Diagram: draw Option A from both the borrower's and the lender's viewpoint.)",[
+["Find the interest charged under Option A.",6,"I = P[(1+i)^n − 1]","£147,123.88"],
+["Find the amount repaid under Option A.",10,"F = P + I","£558,923.88"],
+["Find the Option B repayment.",5,"F = P(1+in)","£554,488.70"],
+["Does Option A meet the ceiling? Give the difference.",4,"ceiling − Option A payment","No. Difference: £10,323.88"]]],
+[0,3,"W1-3-05","Cash budget and repayment","A textile finishing operator in Gaziantep, Türkiye, is evaluating a project involving its fabric finishing line to address energy use in fabric drying. It pays TRY 1,265,800 at signing and TRY 211,000 for installation at the end of Year 1. At Year 6 it receives TRY 404,300 in resale proceeds. Its total undiscounted cost allowance is TRY 1,336,100. Use a signed timeline and ignore the time value of money in this problem.",[
+["Find the minimum resale receipt that would meet the allowance.",6,"total paid − allowance","TRY 140,700"],
+["Find the undiscounted net cost.",10,"cash paid − cash received","TRY 1,072,500"],
+["Find the share of gross spending paid at signing.",5,"(purchase / gross spending) × 100","85.7124%"],
+["Does the plan meet the allowance? Give the difference.",4,"allowance − net cost","Yes. Difference: TRY 263,600"]]],
+[0,3,"W1-3-06","Rate ceiling","An automotive components operator in Bursa, Türkiye, is evaluating a project involving its precision stamping press to address scrap from stamped parts. Under Option A the firm borrows TRY 3,360,000 now at 39.3% simple annual interest. Under Option B it borrows the same amount at 51.876% compound annual interest. Both options require one payment at Year 3. The payment ceiling is TRY 8,309,800.",[
+["Find the interest charged under Option A.",6,"I = Pin","TRY 3,961,440"],
+["Find the amount repaid under Option A.",10,"F = P + I","TRY 7,321,440"],
+["Find the maximum simple annual rate permitted by the payment ceiling.",5,"i max = (F ceiling/P − 1)/n","49.1052%"],
+["Does Option A meet the ceiling? Give the difference.",4,"ceiling − Option A payment","Yes. Difference: TRY 988,360"]]],
+[0,3,"W1-3-07","Up-front versus deferred payment","A port operations operator in İzmir, Türkiye, is evaluating a project involving its container crane to address container handling delays. Under Option A the firm borrows TRY 8,841,600 now at 40.45% compound annual interest. Under Option B it borrows the same amount at 57.844% simple annual interest. Both options require one payment at Year 4. The payment ceiling is TRY 27,684,200.",[
+["Find the amount repaid under Option A.",6,"F = P + I","TRY 34,404,704.92"],
+["Find the interest charged under Option A.",10,"I = P[(1+i)^n − 1]","TRY 25,563,104.92"],
+["Find the Option B repayment.",5,"F = P(1+in)","TRY 29,298,940.42"],
+["Which quotation requires less cash at the common repayment date? Give the difference.",4,"larger − smaller","B. Difference: TRY 5,105,764.51"]]],
+// ---- Hafta 2
+[1,2,"W2-2-08","Move supplier payments to Year 3","A factory material handling operator in Kocaeli, Türkiye, is reviewing a proposal for its powered box conveyor. Supplier A offers the same equipment for TRY 1,280,000 at Year 1. Supplier B asks TRY 1,670,000 at Year 5. Use a 21% effective annual rate and compare at Year 3 from the buyer's viewpoint.",[
+["Find A's equivalent cost at Year 3.",4,"V₃ = C₁(F/P,i,2)","TRY 1,874,048"],
+["Find B's equivalent cost at Year 3.",8,"V₃ = C₅(P/F,i,2)","TRY 1,140,632.47"],
+["Choose the lower Year 3 cost and state the difference.",4,"higher − lower","B. Difference: TRY 733,415.53"]]],
+[1,3,"W2-3-01","Carry a payment forward","A shipbuilding operator in Busan, South Korea, is evaluating a project involving its gantry lifting equipment to address hull transfer time. Supplier A requests ₩301,782,000 at Year 0. Supplier B requests ₩413,400,000 at Year 6. Both supply the same service. Use a 4.85% effective annual rate. The approved amount at Year 0 is ₩326,586,000.",[
+["Find the equivalent of Supplier A's payment at Year 7.",6,"V = Cₜ(1+i)^(focal − t)","₩420,409,359.44"],
+["Find the equivalent of Supplier B's main payment at Year 7.",10,"V = Cₜ(1+i)^(focal − t)","₩433,449,900"],
+["Find the Year 0 equivalent of the later payment.",5,"P = F/(1+i)^n","₩311,142,877.26"],
+["Which offer has the lower equivalent cost at Year 7? Give the difference.",4,"larger − smaller","A. Difference: ₩13,040,540.56"]]],
+[1,3,"W2-3-02","Discount a later payment","An electronics assembly operator in Nagoya, Japan, is evaluating a project involving its component placement machine to address placement defects. Supplier A requests JP¥38,202,900 at Year 0. Supplier B requests JP¥61,229,400 at Year 3. Both supply the same service. Use a 2.5% effective annual rate. The approved amount at Year 0 is JP¥41,342,900.",[
+["Find the equivalent of Supplier B's main payment at Year 0.",6,"V = Cₜ(1+i)^(focal − t)","JP¥56,857,584.77"],
+["Find the equivalent of Supplier A's payment at Year 0.",10,"V = Cₜ(1+i)^(focal − t)","JP¥38,202,900"],
+["Find the Year 0 equivalent of the later payment.",5,"P = F/(1+i)^n","JP¥56,857,584.77"],
+["Which offer has the lower equivalent cost at Year 0? Give the difference.",4,"larger − smaller","A. Difference: JP¥18,654,684.77"]]],
+[1,3,"W2-3-03","Compare on an intermediate date","A water network maintenance operator in Lyon, France, is evaluating a project involving its pipe inspection equipment to address water leaks and emergency visits. Supplier A requests €358,400 at Year 1. Supplier B requests €657,900 at Year 10. Both supply the same service. Use a 5.05% effective annual rate. The approved amount at Year 0 is €387,900.",[
+["Find the equivalent of Supplier A's payment at Year 2.",6,"V = Cₜ(1+i)^(focal − t)","€376,499.20"],
+["Find the equivalent of Supplier B's main payment at Year 2.",10,"V = Cₜ(1+i)^(focal − t)","€443,599.89"],
+["Find the Year 0 equivalent of the later payment.",5,"P = F/(1+i)^n","€401,975.25"],
+["Which offer has the lower equivalent cost at Year 2? Give the difference.",4,"larger − smaller","A. Difference: €67,100.69"]]],
+[1,3,"W2-3-04","Affordable payment ceiling","A ceramics manufacture operator in Bologna, Italy, is evaluating a project involving its tile kiln controls to address heat losses during firing. Supplier A requests €476,000 at Year 0. Supplier B requests €984,700 at Year 5. Both supply the same service. Use a 5.9% effective annual rate. The approved amount at Year 0 is €515,200.",[
+["Find the equivalent of Supplier A's payment at Year 0.",6,"V = Cₜ(1+i)^(focal − t)","€476,000"],
+["Find the equivalent of Supplier B's main payment at Year 0.",10,"V = Cₜ(1+i)^(focal − t)","€739,305.84"],
+["Find the largest Year-end payment permitted by the approved amount.",5,"F max = P ceiling(1+i)^n","€686,207.81"],
+["Which offer has the lower equivalent cost at Year 0? Give the difference.",4,"larger − smaller","A. Difference: €263,305.84"]]],
+[1,3,"W2-3-05","Determine an equal split","A food processing operator in Rotterdam, Netherlands, is evaluating a project involving its plate heat exchanger to address steam consumption. Supplier A requests €778,500 at Year 0. Supplier B requests €1,791,700 at Year 6. Both supply the same service. Use a 5.75% effective annual rate. The approved amount at Year 0 is €842,500.",[
+["Find the equivalent of Supplier A's payment at Year 0.",6,"V = Cₜ(1+i)^(focal − t)","€778,500"],
+["Find the equivalent of Supplier B's main payment at Year 0.",10,"V = Cₜ(1+i)^(focal − t)","€1,281,100.02"],
+["Replace Supplier B's main payment by two equal amounts, one at Year 0 and one at its original date. Find each amount.",5,"X = PW original / [1 + (1+i)^−n]","€746,988.70"],
+["Which offer has the lower equivalent cost at Year 0? Give the difference.",4,"larger − smaller","A. Difference: €502,600.02"]]],
+[1,3,"W2-3-06","Find the missing payment","A chemical storage operator in Antwerp, Belgium, is evaluating a project involving its transfer pump skid to address tank turnaround time. Supplier A requests €560,600 at Year 0. Supplier B requests €1,420,800 at Year 3 and a fee of €69,100 at Year 1. Both supply the same service. Use a 6.4% effective annual rate. The approved amount at Year 0 is €606,700.",[
+["Find the equivalent of Supplier B's main payment at Year 0.",6,"V = Cₜ(1+i)^(focal − t)","€1,179,527.48"],
+["Find the equivalent of Supplier A's payment at Year 0.",10,"V = Cₜ(1+i)^(focal − t)","€560,600"],
+["Keep the fee. Find the Year-end payment that gives Supplier B the same Year 0 cost as A.",5,"F = [PW A − PW fee](1+i)^n","€597,042.98"],
+["Which offer has the lower equivalent cost at Year 0? Give the difference.",4,"larger − smaller (B includes the fee)","A. Difference: €683,871.09"]]],
+[1,3,"W2-3-07","Find a crossover rate","A shipbuilding operator in Busan, South Korea, is evaluating a project involving its gantry lifting equipment to address hull transfer time. Supplier A requests ₩349,611,600 at Year 0. Supplier B requests ₩967,418,400 at Year 4. Both supply the same service. Use a 5.75% effective annual rate. The approved amount at Year 0 is ₩378,346,800.",[
+["Find the equivalent of Supplier A's payment at Year 0.",6,"V = Cₜ(1+i)^(focal − t)","₩349,611,600"],
+["Find the equivalent of Supplier B's main payment at Year 0.",10,"V = Cₜ(1+i)^(focal − t)","₩773,557,923.78"],
+["Find the annual rate at which the two offers have the same value.",5,"i* = (F/P)^(1/n) − 1","28.9755%"],
+["Which offer has the lower equivalent cost at Year 0? Give the difference.",4,"larger − smaller","A. Difference: ₩423,946,323.78"]]],
+// ---- Hafta 3
+[2,2,"W3-2-03","Operating contract value","A data-centre cooling operator in Dublin, Ireland, is evaluating a project involving its modular cooling skid to address chiller operating costs. A service contract requires €224,000 at the end of each year for 3 years. Use a 6.05% effective rate per year. The procurement team can pay up to €1,212,500 today.",[
+["Find the Year 0 equivalent of just the regular series.",4,"P = A(P/A, i, n)","€598,201.21"],
+["Find the total of the payments before interest.",8,"Total = nA","€672,000"],
+["Does the contract fit the cash purchase budget? Give the difference.",4,"available − required","Yes. Difference: €614,298.79"]]],
+[2,3,"W3-3-01","Loan annuity","A water treatment operator in Porto, Portugal, is evaluating a project involving its filtration and pumping equipment to address filter backwash energy. The operator borrows €731,400 at 5.35% effective interest per year and makes equal end-of-year repayments for 6 years. Its regular payment ceiling is €124,300.",[
+["Find the equal repayment per year.",6,"A = P(A/P, i, n)","€145,715.48"],
+["Find the Year 0 equivalent of just the regular series.",10,"P = A(P/A, i, n)","€731,400"],
+["Find the value of just the regular series at its last payment date.",5,"F = A(F/A, i, n)","€999,912.96"],
+["Is the regular payment within its ceiling? Give the difference.",4,"available − required","No. Difference: €21,415.48"]]],
+[2,3,"W3-3-02","Reserve accumulation","A data-centre cooling operator in Dublin, Ireland, is evaluating a project involving its modular cooling skid to address chiller operating costs. The operator pays equal end-of-year deposits of €242,300 into a reserve from Year 1 through Year 12. The reserve earns 5.9% effective per year. It needs €1,240,000 at Year 12.",[
+["Find the value of just the regular series at its last payment date.",6,"F = A(F/A, i, n)","€4,063,801.04"],
+["Find the Year 0 equivalent of just the regular series.",10,"P = A(P/A, i, n)","€2,042,588.66"],
+["Find the regular deposit needed to meet the target.",5,"A = F(A/F, i, n)","€73,933.74"],
+["Does the reserve meet its target? Give the surplus or shortfall.",4,"available − required","Yes. Difference: €2,823,801.04"]]],
+[2,3,"W3-3-03","Two blocks of loan instalments","An industrial metrology operator in Brno, Czechia, is evaluating a project involving its coordinate measuring machine to address gauge rework. The borrower receives CZK 4,710,600 now. At 6.55% effective annually, it repays CZK 565,300 at the end of each of Years 1–3 and a second equal amount A at the end of each of Years 4–8. There is no other payment.",[
+["Find the present value of the first payment block.",6,"PW₁ = A₁(P/A,i,3)","CZK 1,495,807.96"],
+["Find the outstanding balance immediately after the Year 3 payment.",10,"B₃ = [P − PW₁](F/P,i,3)","CZK 3,888,778.86"],
+["Find the equal payment in Years 4–8.",5,"A₂ = B₃(A/P,i,5)","CZK 937,037.61"],
+["Verify the complete repayment schedule at Year 0. Enter its present value.",4,"A₁(P/A,i,3) + A₂(P/A,i,5)(P/F,i,3)","CZK 4,710,600"]]],
+[2,3,"W3-3-04","Sinking fund","A beverage bottling operator in Lille, France, is evaluating a project involving its filling and capping line to address bottle rejects. The operator pays equal end-of-year deposits of €110,900 into a reserve from Year 1 through Year 5. The reserve earns 5.6% effective per year. It needs €632,500 at Year 5.",[
+["Find the regular deposit needed to meet the target.",6,"A = F(A/F, i, n)","€113,103.00"],
+["Find the Year 0 equivalent of just the regular series.",10,"P = A(P/A, i, n)","€472,278.71"],
+["Find the value of just the regular series at its last payment date.",5,"F = A(F/A, i, n)","€620,180.29"],
+["Does the reserve meet its target? Give the surplus or shortfall.",4,"available − required","No. Difference: €12,319.71"]]],
+[2,3,"W3-3-05","Deferred equal deposits","An automotive inspection operator in Hamburg, Germany, is evaluating a project involving its robotic inspection cell to address manual inspection time. The operator pays equal end-of-year deposits of €147,400 into a reserve from Year 3 through Year 12. The reserve earns 5.95% effective per year. It needs €884,600 at Year 12.",[
+["Find the Year 0 equivalent of just the regular series.",6,"P₀ = A(P/A, i, 10)/(1+i)^2","€968,741.57"],
+["Find the regular deposit needed to meet the target.",10,"A = F(A/F, i, 10)","€67,270.55"],
+["Find the value of just the regular series at its last payment date.",5,"F = A(F/A, i, 10)","€1,938,293.18"],
+["Does the reserve meet its target? Give the surplus or shortfall.",4,"available − required","Yes. Difference: €1,053,693.18"]]],
+[2,3,"W3-3-06","Loan with a balloon","An electric bus service operator in Göteborg, Sweden, is evaluating a project involving its depot charging equipment to address bus charging delays. The operator borrows SEK 12,480,000 at 5.6% effective interest per year and makes equal end-of-year repayments for 3 years. It also repays a separate balloon of SEK 2,995,200 at Year 3. Its regular payment ceiling is SEK 2,121,600.",[
+["Find the equal repayment per year.",6,"A = [P − B(P/F,i,N)]/(P/A,i,n)","SEK 3,689,858.63"],
+["Find the Year 0 equivalent of just the regular series.",10,"P = A(P/A, i, n)","SEK 9,936,486.35"],
+["Find the value of just the regular series at its last payment date.",5,"F = A(F/A, i, n)","SEK 11,701,043.53"],
+["Is the regular payment within its ceiling? Give the difference.",4,"available − required","No. Difference: SEK 1,568,258.63"]]],
+[2,3,"W3-3-07","Contribution plus regular deposits","A water treatment operator in Porto, Portugal, is evaluating a project involving its filtration and pumping equipment to address filter backwash energy. The operator pays equal end-of-year deposits of €144,000 into a reserve from Year 1 through Year 4. The reserve earns 6.25% effective per year. It needs €949,000 at Year 4. An initial contribution of €161,000 is already in the account.",[
+["Find the value of just the regular series at its last payment date.",6,"F = A(F/A, i, n)","€632,285.16"],
+["Find the Year 0 equivalent of just the regular series.",10,"P = A(P/A, i, n)","€496,131.99"],
+["Find the regular deposit needed to meet the target.",5,"A = (target − extra·(1+i)^n)(A/F, i, n)","€169,400.83"],
+["Does the reserve meet its target? Give the surplus or shortfall.",4,"(series F + contribution F) − target","No. Difference: €111,531.72"]]],
+[2,3,"W3-3-08","Bus charger loan with central prepayment","An electric bus fleet operator in Göteborg, Sweden, is reviewing a proposal for its depot charging equipment. It borrows SEK 4,600,000 for eight years at 5.5% effective annual interest with equal year-end instalments B. Just after the third regular instalment, it pays an extra SEK 600,000. The rate and maturity stay the same. A is the new regular instalment in Years 4–8. Use the borrower viewpoint.",[
+["Find the original regular payment B.",6,"B = P(A/P,i,8)","SEK 726,174.45"],
+["Find the balance after B at Year 3 and before the extra payment.",10,"B₃ = B(P/A,i,5)","SEK 3,100,971.50"],
+["Find the revised payment A.",5,"A = (B₃ − X)(A/P,i,5)","SEK 585,668.59"],
+["Find the annual reduction in the regular instalment.",4,"B − A","SEK 140,505.86"]]],
+[2,4,"W3-4-03","Prepayment and revised instalment","A beverage bottling operator in Lille, France, is evaluating a project involving its filling and capping line to address bottle rejects. A loan of €601,000 carries 5.45% effective annual interest with ten equal year-end instalments B. Immediately after paying the regular Year 4 instalment, the borrower makes an extra principal payment of €90,200. The bank keeps the same rate and maturity and recalculates an equal instalment A for Years 5–10. There are no fees.",[
+["Calculate the original scheduled annual instalment B.",5,"B = P(A/P,i,10)","€79,542.22"],
+["Find the balance immediately after the Year 4 scheduled payment and before the extra payment.",8,"B₄ = B(P/A,i,6)","€397,986.09"],
+["Find the balance after the extra principal payment.",8,"B₄ − extra","€307,786.09"],
+["Find the revised equal instalment A for Years 5–10.",4,"A = new balance(A/P,i,6)","€61,514.68"],
+["Find the annual reduction in the regular payment.",9,"B − A","€18,027.53"]]],
+[2,4,"W3-4-08","PV of staged instalments and a final balloon","A logistics and rooftop solar operator in Ankara, Türkiye, is reviewing a proposal for its solar battery equipment. It receives TRY 5,100,000 now. The annual rate is 25% effective. It pays TRY 640,000 at each year end in Years 1–3 and a second equal payment A in Years 4–9. There is a separate balloon of TRY 830,000 at Year 9. Use the borrower viewpoint.",[
+["Find the Year 0 value of the first block.",5,"PW₁ = A₁(P/A,i,3)","TRY 1,249,280"],
+["Find the outstanding principal immediately after the Year 3 payment.",8,"B₃ = [P − PW₁](F/P,i,3)","TRY 7,520,937.50"],
+["Find the present worth of the balloon.",8,"S(P/F,i,9)","TRY 111,400.71"],
+["Compute the equal Year 4–9 payment.",4,"A = [B₃ − S(P/F,i,6)](A/P,i,6)","TRY 2,474,520.09"],
+["Find the total financing interest paid.",9,"3A₁ + 6A + S − P","TRY 12,497,120.54"]]],
+// ---- Hafta 4
+[3,3,"W4-3-01","Increasing cash costs","A pulp and paper production operator in İzmit, Türkiye, is evaluating a project involving its paper calendering rollers to address sheet defects. The first year-end expense is TRY 774,900 at Year 1. Each payment increases by TRY 50,100 each year. The final payment is at Year 6. Use 38.55% effective annually. The maximum future-equivalent cost at the final date is TRY 3,783,100.",[
+["Find the amount of the final main payment, before applying its cash-flow sign.",6,"Cₙ = A₁ + (n−1)G","TRY 1,025,400"],
+["Find the signed present worth of the main series.",10,"A₁(P/A,i,n) + G(P/G,i,n)","−TRY 1,905,171.62"],
+["Find the signed annual equivalent of the arithmetic series.",5,"AW = A₁ + G(A/G,i,n)","−TRY 855,368.03"],
+["Does the result meet the stated cost or value target? Give the difference.",4,"signed FW − signed target","No. Difference: TRY 9,693,281.08"]]],
+[3,3,"W4-3-02","Arithmetic decline","A timber processing operator in Tampere, Finland, is evaluating a project involving its board sorting conveyor to address manual sorting and rejects. The first year-end expense is €144,300 at Year 1. Each payment decreases by €9,300 each year. The final payment is at Year 3. Use 5.1% effective annually. The maximum future-equivalent cost at the final date is €704,300.",[
+["Find the amount of the final main payment, before applying its cash-flow sign.",6,"Cₙ = A₁ − (n−1)G","€125,700"],
+["Find the signed present worth of the main series.",10,"A₁(P/A,i,n) − G(P/G,i,n)","−€367,788.62"],
+["Find the signed annual equivalent of the arithmetic series.",5,"AW = A₁ − G(A/G,i,n)","−€135,308.27"],
+["Does the result meet the stated cost or value target? Give the difference.",4,"signed FW − signed target","Yes. Difference: €277,321.08"]]],
+[3,3,"W4-3-03","Geometric growth","A municipal wastewater operator in Osaka, Japan, is evaluating a project involving its aeration and pump equipment to address electricity for aeration. The first year-end receipt is JP¥11,572,900 at Year 1. Each payment grows by 2.35% each year. The final payment is at Year 4. Use 2.35% effective annually. The minimum future value at the final date is JP¥56,503,100.",[
+["Find the amount of the final main payment, before applying its cash-flow sign.",6,"Cₙ = A₁(1+g)^(n−1)","JP¥12,408,113.04"],
+["Find the signed present worth of the main series.",10,"i = g → P = nA₁/(1+i)","JP¥45,228,724.96"],
+["Find the undiscounted signed total of the main series.",5,"Σ Cₜ","JP¥47,949,093.63"],
+["Does the result meet the stated cost or value target? Give the difference.",4,"signed FW − signed target","No. Difference: JP¥6,870,647.83"]]],
+[3,3,"W4-3-04","Geometric decline","A clinical logistics operator in Singapore is evaluating a project involving its medical refrigerator module to address storage spoilage. The first year-end receipt is SGD 130,300 at Year 1. Each payment falls by 6.1% each year. The final payment is at Year 5. Use 4.7% effective annually. The minimum future value at the final date is SGD 636,200.",[
+["Find the amount of the final main payment, before applying its cash-flow sign.",6,"Cₙ = A₁(1−g)^(n−1)","SGD 101,299.38"],
+["Find the signed present worth of the main series.",10,"A₁[1 − ((1+g)/(1+i))ⁿ]/(i − g), g = −0.061","SGD 506,453.80"],
+["Find the undiscounted signed total of the main series.",5,"Σ Cₜ","SGD 576,719.39"],
+["Does the result meet the stated cost or value target? Give the difference.",4,"signed FW − signed target","Yes. Difference: SGD 996.30"]]],
+[3,3,"W4-3-05","Deferred gradient","A cold-chain logistics operator in Valencia, Spain, is evaluating a project involving its refrigeration compressor skid to address cold-store electricity costs. The first year-end expense is €157,400 at Year 3. Payments start at Year 3, then rise by €10,200 each year. The final payment is at Year 12. Use 6.15% effective annually. The maximum future-equivalent cost at the final date is €768,500.",[
+["Find the amount of the final main payment, before applying its cash-flow sign.",6,"Cₙ = A₁ + (n−1)G","€249,200"],
+["Find the signed present worth of the main series.",10,"[A₁(P/A,i,10) + G(P/G,i,10)](P/F,i,2)","−€1,286,179.29"],
+["Find the undiscounted signed total of the main series.",5,"Σ Cₜ","−€2,033,000"],
+["Does the result meet the stated cost or value target? Give the difference.",4,"signed FW − signed target","No. Difference: €1,863,837.04"]]],
+[3,3,"W4-3-06","Two-phase gradient","A solar power operator in Sevilla, Spain, is evaluating a project involving its solar inverter equipment to address inverter downtime. The first year-end receipt is €199,900 at Year 1. The first 2 payments rise by €12,900 per year. After that, each payment is 7.9% higher than the previous payment. The final payment is at Year 3. Use 6.5% effective annually. The minimum future value at the final date is €976,100.",[
+["Find the amount of the final main payment, before applying its cash-flow sign.",6,"[A₁ + G](1+g)","€229,611.20"],
+["Find the signed present worth of the main series.",10,"phase 1: A₁(P/A) + G(P/G); phase 2: geometric × (P/F,i,2)","€565,400.05"],
+["Find the signed present worth at Year 0 of only the second phase.",5,"geometric × (P/F,i,2)","€190,083.42"],
+["Does the result meet the stated cost or value target? Give the difference.",4,"signed FW − signed target","No. Difference: €293,125.22"]]],
+[3,3,"W4-3-07","Mixed gradients","A pulp and paper production operator in İzmit, Türkiye, is evaluating a project involving its paper calendering rollers to address sheet defects. The first year-end receipt is TRY 897,700 at Year 1. Receipts grow by 8.8% from Year 2. A separate operating cost is TRY 227,100 in Year 1 and rises by TRY 58,100 per year. The final payment is at Year 4. Use 39.45% effective annually. The minimum future value at the final date is TRY 4,382,700.",[
+["Find the amount of the final main payment, before applying its cash-flow sign.",6,"Cₙ = A₁(1+g)^(n−1)","TRY 1,156,159.92"],
+["Find the signed present worth of the main series.",10,"A₁[1 − ((1+g)/(1+i))ⁿ]/(i − g)","TRY 1,843,593.25"],
+["Find the signed present worth of the separate operating-cost series.",5,"A₁(P/A,i,n) + G(P/G,i,n)","−TRY 542,255.75"],
+["Does the result meet the stated cost or value target? Give the difference.",4,"signed FW − signed target","Yes. Difference: TRY 538,420.73"]]],
+[3,3,"W4-3-08","Equal discount and savings growth rates","A warehouse automation operator in Eindhoven, Netherlands, is reviewing a proposal for its automated conveyor. The first saving is €85,000 at Year 3. Savings grow at 6% each year until the eighth receipt. The company uses a 6% effective annual MARR. There are no other cash flows in this exercise.",[
+["Find the last saving.",6,"Cₙ = A₁(1+g)^(n−1)","€127,808.57"],
+["Find the present worth one period before the first payment.",10,"i = g → P = nA₁/(1+i)","€641,509.43"],
+["Find the time-zero present worth.",5,"P₂(P/F,i,2)","€570,941.11"],
+["Find the future worth at the last receipt.",4,"FW = nA₁(1+i)^(n−1)","€1,022,468.58"]]],
+[3,4,"W4-4-08","Chiller maintenance with a reset","A hospital utilities operator in Antalya, Türkiye, is reviewing a proposal for its air-cooled chiller. Maintenance costs TRY 410,000 in Year 1, increasing by TRY 56,000 each year through Year 5. It resets to TRY 650,000 in Year 6 and falls by TRY 32,000 per year through Year 12. A separate overhaul costs TRY 320,000 at Year 6. The effective annual MARR is 26%. Enter signed amounts.",[
+["Find the time-zero value of the first maintenance block.",5,"A₁(P/A,i,5) + G(P/G,i,5)","−TRY 1,308,829.48"],
+["Find the time-zero value of the second maintenance block.",8,"[A₁(P/A,i,7) − G(P/G,i,7)](P/F,i,5)","−TRY 565,384.29"],
+["Find the present worth of all costs with their signs.",8,"block 1 + block 2 + overhaul(P/F,i,6)","−TRY 1,954,183.70"],
+["Find the signed future worth of all costs at Year 12.",4,"PW(F/P,i,12)","−TRY 31,290,458.63"],
+["Find the signed equivalent annual cost.",9,"AW = PW(A/P,i,12)","−TRY 541,933.12"]]],
+// ---- Hafta 5
+[4,2,"W5-2-01","Effective annual rate","A hospital imaging operator in Ankara, Türkiye, is evaluating a project involving its CT scanner to address outsourced scans. It places TRY 7,410,000 in a reserve for 5 years. Bank A offers 38.55% nominal annual interest, compounded monthly. Assume annual inflation of 24%. The purchasing-power target is TRY 8,002,800 in Year 0 money.",[
+["Find the effective annual rate for Bank A.",4,"i_eff = (1 + j/m)^m − 1 → (1 + 0.3855/12)^12 − 1","46.1462%"],
+["Find the nominal future balance.",8,"F = P(1 + i_eff)^n","TRY 49,403,311.91"],
+["Does Bank A meet the purchasing-power target? Give the difference.",4,"real F = F/(1+f)^n; real F − target","Yes. Difference: TRY 8,849,052.08 (real F = 16,851,852.08)"]]],
+[4,2,"W5-2-02","Quarterly payment basis","A district heating operator in Warsaw, Poland, is evaluating a project involving its circulation pump manifold to address pumping costs. The operator borrows PLN 387,300 at 6.6% nominal annual interest, compounded monthly. Equal end-of-period payments are made quarterly over 6 years. Its payment budget is PLN 18,100 per period. Ignore fees.",[
+["Find the effective interest rate per payment period.",4,"iₚ = (1 + j/m)^(m/p) − 1 → (1 + 0.066/12)^3 − 1","1.6591%"],
+["Find the effective annual interest rate.",8,"i_eff = (1 + j/m)^m − 1","6.8034%"],
+["Does the regular payment fit the budget? Give the difference.",4,"A = P(A/P, iₚ, 24); budget − A","No. Difference: PLN 1,594.75 (A = 19,694.75)"]]],
+[4,2,"W5-2-03","Continuous compounding","A pump manufacture operator in São Paulo, Brazil, is evaluating a project involving its centrifugal pump test bench to address test-cell energy. It places R$1,599,500 in a reserve for 3 years. Bank A offers 13.35% annual interest with continuous compounding. Assume annual inflation of 4.9%. The purchasing-power target is R$1,951,400 in Year 0 money.",[
+["Find the effective annual rate for Bank A.",4,"i_eff = e^r − 1","14.2821%"],
+["Find the nominal future balance.",8,"F = P(1 + i_eff)^n = P·e^(rn)","R$2,387,366.99"],
+["Does Bank A meet the purchasing-power target? Give the difference.",4,"real F = F/(1+f)^n; real F − target","Yes. Difference: R$116,800.89 (real F = 2,068,200.89)"]]],
+[4,2,"W5-2-04","Real purchasing power","A food distribution operator in Mexico City, Mexico, is evaluating a project involving its pallet handling equipment to address pallet handling losses. It places MX$8,892,400 in a reserve for 4 years. Bank A offers 11.1% nominal annual interest, compounded semiannually. Assume annual inflation of 4.3%. The purchasing-power target is MX$11,471,200 in Year 0 money.",[
+["Find the effective annual rate for Bank A.",4,"i_eff = (1 + 0.111/2)^2 − 1","11.4080%"],
+["Find Bank A's real effective annual rate.",8,"i_real = (1 + i_eff)/(1 + f) − 1","6.8150%"],
+["Does Bank A meet the purchasing-power target? Give the difference.",4,"real F = P(1 + i_real)^n; real F − target","Yes. Difference: MX$104,510.52 (real F = 11,575,710.52)"]]],
+[4,2,"W5-2-05","Inflation-indexed service","A battery production operator in Seoul, South Korea, is evaluating a project involving its battery formation cabinet to address formation rejects. It places ₩722,160,000 in a reserve for 5 years. Bank A offers 5.55% nominal annual interest, compounded quarterly. Assume annual inflation of 2.4%. The purchasing-power target is ₩982,137,600 in Year 0 money.",[
+["Find the Year-end price of an item that costs the initial reserve amount today.",4,"F price = P(1 + f)^n","₩813,079,876.73"],
+["Find the effective annual rate for Bank A.",8,"i_eff = (1 + 0.0555/4)^4 − 1","5.6666%"],
+["Does Bank A meet the purchasing-power target? Give the difference.",4,"real F − target","No. Difference: ₩137,205,257.53 (real F = 844,932,342.47)"]]],
+[4,2,"W5-2-06","Competing quotations","A metal products operator in Gaziantep, Türkiye, is evaluating a project involving its motor and variable-speed drive to address motor energy use. It places TRY 2,637,800 in a reserve for 6 years. Bank A offers 41.3% nominal annual interest, compounded monthly. Bank B offers 43.241% nominal annually, compounded semiannually. Assume annual inflation of 26%. The purchasing-power target is TRY 3,772,100 in Year 0 money.",[
+["Find the Year-end nominal balances for Bank A and Bank B.",4,"F = P(1 + j/m)^(m·n)","A: TRY 30,152,167.47; B: TRY 27,626,335.28"],
+["Find the effective annual rate for Bank A.",8,"i_eff = (1 + 0.413/12)^12 − 1","50.0880%"],
+["Which bank gives the higher nominal balance? Give the difference.",4,"higher − lower","A. Difference: TRY 2,525,832.18"]]],
+[4,2,"W5-2-07","Rate and inflation stress","A hospital imaging operator in Ankara, Türkiye, is evaluating a project involving its CT scanner to address outsourced scans. It places TRY 8,720,400 in a reserve for 3 years. Bank A offers 39.45% nominal annual interest, compounded quarterly. Assume annual inflation of 24%. The purchasing-power target is TRY 13,080,600 in Year 0 money.",[
+["If inflation rises to 26.4%, find the final balance in Year 0 purchasing power.",4,"real F = P[(1 + i_eff)/(1 + f)]^n","TRY 13,350,235.11"],
+["Find the effective annual rate for Bank A.",8,"i_eff = (1 + 0.3945/4)^4 − 1","45.6793%"],
+["Does Bank A meet the purchasing-power target (at 24% inflation)? Give the difference.",4,"real F − target","Yes. Difference: TRY 1,059,910.24 (real F = 14,140,510.24)"]]],
+[4,3,"W5-3-01","Monthly cash flows with quarterly compounding","A district heating operator in Warsaw, Poland, is evaluating a project involving its circulation pump manifold to address pumping costs. Its reserve receives PLN 49,000 at every month end for two years. The bank quotes 6.45% nominal annual interest compounded quarterly. Under Policy 1 no interest is earned between quarterly dates, so each set of three deposits is grouped at the quarter end. Under Policy 2 all month-end deposits earn a consistent fractional-period rate. Draw the two valuation schedules from the reserve account's viewpoint.",[
+["Find the quoted quarterly rate.",6,"i_q = j/4","1.6125%"],
+["Find the effective monthly rate under Policy 2.",10,"i_month = (1 + i_q)^(1/3) − 1","0.5346%"],
+["Find the ending balances under both policies.",5,"F₁ = 3D(F/A, i_q, 8); F₂ = D(F/A, i_month, 24)","Policy 1: PLN 1,244,554.65; Policy 2: PLN 1,251,220.36"],
+["How much more is in the reserve under Policy 2?",4,"F₂ − F₁","PLN 6,665.70"]]],
+[4,3,"W5-3-02","Quarterly payment basis","A pump manufacture operator in São Paulo, Brazil, is evaluating a project involving its centrifugal pump test bench to address test-cell energy. The operator borrows R$311,400 at 13.2% nominal annual interest, compounded monthly. Equal end-of-period payments are made quarterly over 6 years. Its payment budget is R$17,500 per period. Ignore fees.",[
+["Find the effective interest rate per payment period.",6,"iₚ = (1 + 0.132/12)^(12/4) − 1","3.3364%"],
+["Find the effective annual interest rate.",10,"i_eff = (1 + 0.132/12)^12 − 1","14.0286%"],
+["Find the regular payment.",5,"A = P(A/P, iₚ, 24)","R$19,060.12"],
+["Does the regular payment fit the budget? Give the difference.",4,"budget − A","No. Difference: R$1,560.12"]]],
+[4,3,"W5-3-03","Continuous compounding","A food distribution operator in Mexico City, Mexico, is evaluating a project involving its pallet handling equipment to address pallet handling losses. It places MX$9,597,600 in a reserve for 4 years. Bank A offers 10.95% annual interest with continuous compounding. Assume annual inflation of 4.3%. The purchasing-power target is MX$11,709,100 in Year 0 money.",[
+["Find the effective annual rate for Bank A.",6,"i_eff = e^r − 1","11.5720%"],
+["Find the nominal future balance.",10,"F = P(1 + i_eff)^n","MX$14,872,488.06"],
+["Find Bank A's real effective annual rate.",5,"i_real = (1 + i_eff)/(1 + f) − 1","6.9722%"],
+["Does Bank A meet the purchasing-power target? Give the difference.",4,"real F − target","Yes. Difference: MX$858,327.69 (real F = 12,567,427.69)"]]],
+[4,3,"W5-3-04","Real purchasing power","A battery production operator in Seoul, South Korea, is evaluating a project involving its battery formation cabinet to address formation rejects. It places ₩777,920,000 in a reserve for 5 years. Bank A offers 5.4% nominal annual interest, compounded semiannually. Assume annual inflation of 2.4%. The purchasing-power target is ₩1,003,516,800 in Year 0 money.",[
+["Find the effective annual rate for Bank A.",6,"i_eff = (1 + 0.054/2)^2 − 1","5.4729%"],
+["Find Bank A's real effective annual rate.",10,"i_real = (1 + i_eff)/(1 + f) − 1","3.0009%"],
+["Find the final balance in Year 0 purchasing power.",5,"real F = P(1 + i_real)^n","₩901,860,965.11"],
+["Does Bank A meet the purchasing-power target? Give the difference.",4,"real F − target","No. Difference: ₩101,655,834.89"]]],
+[4,3,"W5-3-05","Inflation-indexed service","A metal products operator in Gaziantep, Türkiye, is evaluating a project involving its motor and variable-speed drive to address motor energy use. It places TRY 2,836,200 in a reserve for 6 years. Bank A offers 41.15% nominal annual interest, compounded quarterly. Assume annual inflation of 26%. The purchasing-power target is TRY 3,857,200 in Year 0 money.",[
+["Find the Year-end price of an item that costs the initial reserve amount today.",6,"F price = P(1 + f)^n","TRY 11,349,066.05"],
+["Find the effective annual rate for Bank A.",10,"i_eff = (1 + 0.4115/4)^4 − 1","47.9467%"],
+["Find the nominal future balance.",5,"F = P(1 + i_eff)^n","TRY 29,741,842.29"],
+["Does Bank A meet the purchasing-power target? Give the difference.",4,"real F = F/(1+f)^n; real F − target","Yes. Difference: TRY 3,575,465.63 (real F = 7,432,665.63)"]]],
+[4,3,"W5-3-06","Competing quotations","A hospital imaging operator in Ankara, Türkiye, is evaluating a project involving its CT scanner to address outsourced scans. It places TRY 9,360,000 in a reserve for 3 years. Bank A offers 39.3% nominal annual interest, compounded monthly. Bank B offers 41.776% nominal annually, compounded semiannually. Assume annual inflation of 24%. The purchasing-power target is TRY 13,384,800 in Year 0 money.",[
+["Find the Year-end nominal balances for Bank A and Bank B.",6,"F = P(1 + j/m)^(m·n)","A: TRY 29,860,919.73; B: TRY 29,212,922.34"],
+["Find the effective annual rate for Bank A.",10,"i_eff = (1 + 0.393/12)^12 − 1","47.2117%"],
+["Find Bank B's effective annual rate.",5,"i_eff = (1 + 0.41776/2)^2 − 1","46.1391%"],
+["Which bank gives the higher nominal balance? Give the difference.",4,"higher − lower","A. Difference: TRY 647,997.39"]]],
+[4,3,"W5-3-07","Rate and inflation stress","A district heating operator in Warsaw, Poland, is evaluating a project involving its circulation pump manifold to address pumping costs. It places PLN 2,701,600 in a reserve for 4 years. Bank A offers 7.35% nominal annual interest, compounded quarterly. Assume annual inflation of 3.5%. The purchasing-power target is PLN 4,052,400 in Year 0 money.",[
+["If inflation rises to 5.9%, find the final balance in Year 0 purchasing power.",6,"real F = P[(1 + i_eff)/(1 + f)]^n","PLN 2,874,490.49"],
+["Find the effective annual rate for Bank A.",10,"i_eff = (1 + 0.0735/4)^4 − 1","7.5551%"],
+["Find Bank A's real effective annual rate (at 3.5% inflation).",5,"i_real = (1 + i_eff)/(1 + f) − 1","3.9179%"],
+["Does Bank A meet the purchasing-power target? Give the difference.",4,"real F − target","No. Difference: PLN 901,872.19 (real F = 3,150,527.81)"]]],
+[4,3,"W5-3-08","Pump reserve with two interest-credit policies","A municipal water operator in Tokyo, Japan, is reviewing a proposal for its water filtration pumps. It deposits JP¥850,000 each month for 24 months. The annual nominal rate is 3.6%, compounded quarterly. Policy A credits no interperiod interest and groups deposits at each quarter end. Policy B credits a fractional-period equivalent to each month-end deposit. Draw the two reserve-account schedules.",[
+["Find the quarterly rate.",6,"i_q = j/4","0.9000%"],
+["Find the monthly effective rate under Policy B.",10,"i_month = (1 + i_q)^(1/3) − 1","0.2991%"],
+["Find the final reserve balance under each policy.",5,"F_A = 3D(F/A, i_q, 8); F_B = D(F/A, i_month, 24)","Policy A: JP¥21,054,297.87; Policy B: JP¥21,117,335.00"],
+["Find the additional balance under Policy B.",4,"F_B − F_A","JP¥63,037.13"]]],
+[4,4,"W5-4-05","Investment under inflation: two consistent paths","A hospital imaging operator in Ankara, Türkiye, is evaluating a project involving its CT scanner to address outsourced scans. Its initial investment is TRY 8,999,600. In Year 0 purchasing power, annual savings are TRY 2,299,900, annual operating costs are TRY 500,000, and its Year 10 resale receipt is TRY 1,299,900. All recurring cash flows occur at year end for 10 years. Assume 24% annual inflation and a 39.15% effective annual market MARR. Draw both cash-flow schedules from the firm's viewpoint.",[
+["Calculate the effective real MARR.",5,"i_real = (1 + i)/(1 + f) − 1","12.2177%"],
+["Find the Year 1 and Year 10 operating costs in current money. Enter positive costs.",8,"current = real(1 + f)^t","Year 1: TRY 620,000; Year 10: TRY 4,297,212.75"],
+["Find net present worth using constant purchasing-power amounts.",8,"−I + (S − C)(P/A, i_real, 10) + R(P/F, i_real, 10)","TRY 1,490,710.89"],
+["Find net present worth by converting every component to then-current money first.",4,"geometric series with g = f, discounted at market MARR","TRY 1,490,710.89"],
+["Should the firm accept the investment at the given MARR? Give its margin above or below zero.",9,"NPW − 0","Yes. Difference: TRY 1,490,710.89"]]],
+[4,4,"W5-4-08","District-heating upgrade in two monetary bases","A district heating operator in Kraków, Poland, is reviewing a proposal for its plate heat exchanger. Investment now is PLN 2,200,000. In Year 0 purchasing power, savings are PLN 370,000 and operating costs are PLN 52,000 at each year end for nine years. The Year 9 salvage is PLN 260,000 in Year 0 purchasing power. Annual inflation is 3.4% and the effective annual market MARR is 9.3%. Draw the real and current-money diagrams.",[
+["Find the exact real MARR.",5,"i_real = 1.093/1.034 − 1","5.7060%"],
+["Find the nominal salvage amount at Year 9.",8,"S_current = S_real(1 + f)^9","PLN 351,283.86"],
+["Calculate net present worth using real cash flows.",8,"−I + (S − C)(P/A, i_real, 9) + Salv(P/F, i_real, 9)","PLN 148,675.67"],
+["Calculate net present worth using current cash flows.",4,"geometric series with g = f at 9.3%","PLN 148,675.67"],
+["State the signed margin above or below zero.",9,"NPW − 0","PLN 148,675.67"]]],
+// ---- Hafta 6
+[5,3,"W6-3-01","Equivalent cost","A municipal lighting operator in Montréal, Canada, is evaluating a project involving its efficient street luminaires to address municipal electricity use. Use a 5.35% effective annual MARR. System A: CA$1,102,400 installed cost; CA$0 first savings; CA$79,400 annual operating cost; CA$154,300 salvage at the end of its service life (Year 6). System B: CA$1,289,800 installed cost; CA$0 first savings; CA$60,600 annual operating cost; CA$209,500 salvage at the end of its service life (Year 6). Recurring flows are at year-end.",[
+["Find the present worth of System A's terminal receipt.",6,"S(P/F, i, 6)","CA$112,864.84"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 6)","−CA$398,538.03"],
+["Find the signed present worth of each system at the stated MARR.",5,"−I − C(P/A) + S(P/F)","A: −CA$1,388,073.19; B: −CA$1,440,732.22"],
+["Which system has the higher signed present worth? Give the difference.",4,"higher − lower","A. Difference: CA$52,659.04"]]],
+[5,3,"W6-3-02","Project acceptance","A semiconductor fabrication operator in Phoenix, United States, is evaluating a project involving its cleanroom air-handling module to address cleanroom energy use. Use a 6.6% effective annual MARR. System A: US$2,089,000 installed cost; US$626,700 first savings; US$150,400 annual operating cost; US$292,500 salvage at the end of its service life (Year 3). The alternative is to make no investment, with zero cash flows. Recurring flows are at year-end. Yearly savings remain constant.",[
+["Find System A's signed present worth.",6,"−I + (S − C)(P/A) + Salv(P/F)","−US$588,381.75"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 3)","−US$397,599.50"],
+["Find the largest installed cost that would make System A break even.",5,"PW of all other flows","US$1,500,618.25"],
+["Should the project be accepted on a present-worth basis? Give its margin above or below zero.",4,"PW − 0","No. Difference: US$588,381.75"]]],
+[5,3,"W6-3-03","Deferred benefits","A food packaging operator in Melbourne, Australia, is evaluating a project involving its pouch filling and sealing line to address seal rejects. Use a 5.95% effective annual MARR. System A: A$1,417,300 installed cost; A$425,200 first savings; A$102,000 annual operating cost; A$198,400 salvage at the end of its service life (Year 10). System B: A$1,658,200 installed cost; A$496,100 first savings; A$78,000 annual operating cost; A$269,300 salvage at the end of its service life (Year 10). Recurring flows are at year-end. Savings start at Year 2. Yearly savings remain constant.",[
+["Find the present worth of System A's deferred savings.",6,"S(P/A, i, 9)(P/F, i, 1)","A$2,735,614.41"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 10)","−A$752,510.47"],
+["Find the signed present worth of each system at the stated MARR.",5,"sum of signed components","A: A$677,113.40; B: A$1,109,202.30"],
+["Which system has the higher signed present worth? Give the difference.",4,"higher − lower","B. Difference: A$432,088.90"]]],
+[5,3,"W6-3-04","Common study horizon","An aerospace manufacturing operator in Bristol, United Kingdom, is evaluating a project involving its automated rivet-drilling station to address aircraft panel rework. Use a 6.5% effective annual MARR. System A: £1,510,100 installed cost; £453,000 first savings; £108,700 annual operating cost; £149,500 resale at the end of the study period (Year 5). System B: £1,766,800 installed cost; £528,500 first savings; £83,100 annual operating cost; £191,800 resale at the end of the study period (Year 5). Recurring flows are at year-end. Yearly savings remain constant. Both systems will be sold at the fixed Year 5 horizon, even if they could still operate. (Removal costs: A £61,900, B £95,100.)",[
+["Find the original resale proceeds before removal costs.",6,"net receipt + removal cost","A: £211,400; B: £286,900"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 5)","−£451,722.35"],
+["Find the signed present worth of each system at the stated MARR.",5,"sum of signed components","A: £29,817.62; B: £224,130.77"],
+["Which system has the higher signed present worth? Give the difference.",4,"higher − lower","B. Difference: £194,313.15"]]],
+[5,3,"W6-3-05","Rate sensitivity","A machine-tool production operator in Bilbao, Spain, is evaluating a project involving its CNC machining centre to address machining rejects. Use a 6.35% effective annual MARR. System A: €1,101,700 installed cost; €330,500 first savings; €79,300 annual operating cost; €154,200 salvage at the end of its service life (Year 6). System B: €1,289,000 installed cost; €385,600 first savings; €60,600 annual operating cost; €209,300 salvage at the end of its service life (Year 6). Recurring flows are at year-end. Yearly savings remain constant.",[
+["Find the signed present worth at 9.85% for both systems.",6,"same model at i = 9.85%","A: €84,924.90; B: €251,819.17"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 6)","−€385,692.31"],
+["Find the signed present worth of each system at the stated MARR.",5,"sum of signed components","A: €226,640.28; B: €436,364.78"],
+["Which system has the higher signed present worth? Give the difference.",4,"higher − lower","B. Difference: €209,724.50"]]],
+[5,3,"W6-3-06","Future equivalent","A ship repair operator in Gdańsk, Poland, is evaluating a project involving its dockside crane to address vessel turnaround time. Use a 7.4% effective annual MARR. System A: PLN 5,880,000 installed cost; PLN 1,764,000 first savings; PLN 423,400 annual operating cost; PLN 823,200 salvage at the end of its service life (Year 3). System B: PLN 6,879,600 installed cost; PLN 2,058,000 first savings; PLN 323,400 annual operating cost; PLN 1,117,200 salvage at the end of its service life (Year 3). Recurring flows are at year-end. Yearly savings remain constant.",[
+["Find only the future worth of System A's savings at Year 3.",6,"S(F/A, i, 3)","PLN 5,693,267.66"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 3)","−PLN 1,103,064.81"],
+["Find the signed future worth of each system at the stated MARR.",5,"−I(F/P) + (S − C)(F/A) + Salv","A: −PLN 2,134,385.03; B: −PLN 1,807,097.18"],
+["Which system has the higher signed future worth? Give the difference.",4,"higher − lower","B. Difference: PLN 327,287.85"]]],
+[5,3,"W6-3-07","Required terminal value","A municipal lighting operator in Montréal, Canada, is evaluating a project involving its efficient street luminaires to address municipal electricity use. Use a 6.25% effective annual MARR. System A: CA$1,277,100 installed cost; CA$383,100 first savings; CA$92,000 annual operating cost; CA$178,800 salvage at the end of its service life (Year 4). The alternative is to make no investment, with zero cash flows. Recurring flows are at year-end. Yearly savings remain constant.",[
+["Find the terminal cash flow that makes the project break even at the stated MARR. A negative value means a disposal cost is affordable.",6,"solve PW = 0 for the Year 4 flow","CA$349,391.68"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 4)","−CA$316,973.22"],
+["Find System A's signed present worth.",5,"sum of signed components","−CA$133,857.31"],
+["Should the project be accepted on a present-worth basis? Give its margin above or below zero.",4,"PW − 0","No. Difference: CA$133,857.31"]]],
+[5,4,"W6-4-05","Rate sensitivity and crossover","A ship repair operator in Gdańsk, Poland, is evaluating a project involving its dockside crane to address vessel turnaround time. Both alternatives provide the same service for twelve years. System A costs PLN 6,281,800 now, costs PLN 942,300 each year to operate, and has a PLN 816,600 Year 12 resale value. System B costs PLN 8,824,900 now, costs PLN 540,200 at each year end, and has a PLN 1,067,900 Year 12 resale value. Compare a base MARR of 7.25% with a 17% stress case.",[
+["Find the signed present worth of both alternatives at the base MARR.",0,"","A: −PLN 13,314,914.77; B: −PLN 12,597,884.15"],
+["Find the signed present worth of both alternatives at 17%.",0,"","A: −PLN 10,858,255.45; B: −PLN 11,357,333.75"],
+["Does the preferred alternative change between the two rates?",0,"","Yes. B is preferred at the base rate and A at 17%."],
+["Find the crossover MARR to four decimal places.",0,"rate where PW_A = PW_B (trial and interpolation)","12.0998%"],
+["At a 17% MARR, choose the preferred alternative and state its present-worth advantage.",0,"","A. Difference: PLN 499,078.29"]]],
+[5,4,"W6-4-08","Crane cost crossover and change of decision","A port operations operator in İzmir, Türkiye, is reviewing a proposal for its electric container crane. Both cranes provide identical service for ten years. A costs TRY 12,500,000 now, TRY 2,600,000 each year and has TRY 2,200,000 salvage. B costs TRY 15,600,000 now, TRY 1,950,000 each year and has TRY 2,900,000 salvage. Annual costs and salvage occur at year end. Compare 17% and 26% effective annual MARRs.",[
+["Find signed PW at 17%.",0,"","A: −TRY 24,154,687.19; B: −TRY 24,080,968.66"],
+["Find signed PW at 26%.",0,"","A: −TRY 21,290,364.90; B: −TRY 22,068,835.65"],
+["Find the incremental PW (B minus A) at 17%.",0,"","TRY 73,718.53"],
+["Find the crossover MARR.",0,"","17.6130%"],
+["At 26%, choose the better option and report the signed-PW advantage.",0,"","A. Difference: TRY 778,470.75"]]],
+[5,4,"W6-4-09","Laser cutting upgrade by two FW routes","A metal fabrication operator in Bilbao, Spain, is reviewing a proposal for its laser-cutting workstation. Investment is €920,000. Savings are €240,000 at Year 1, rising by 2.1% per year. O&M costs €49,000 at each year end. A €110,000 overhaul occurs at Year 5 and €185,000 salvage at Year 14. The effective annual MARR is 7.2%.",[
+["Find the future worth of savings at Year 14.",0,"geometric PW × (F/P, i, 14)","€6,160,614.82"],
+["Find the signed future worth of the operating series at Year 14.",0,"−C(F/A, i, 14)","−€1,120,763.23"],
+["Find signed net future worth by the direct component method.",0,"","€2,584,104.61"],
+["Find signed net present worth by components.",0,"","€976,299.57"],
+["Use the present worth to verify the future worth.",0,"PW(F/P, i, 14)","€2,584,104.61"]]],
+// ---- Hafta 7
+[6,3,"W7-3-01","Project annual worth","An automotive finishing operator in Turin, Italy, is evaluating a project involving its robotic spray booth to address paint waste. Use a 5.35% effective annual MARR. System A: €1,113,000 installed cost; €333,900 first savings; €80,100 annual operating cost; €155,800 salvage at the end of its service life (Year 6). The alternative is to make no investment, with zero cash flows. Recurring flows are at year-end. Yearly savings remain constant.",[
+["Find System A's signed annual worth.",6,"−I(A/P) + S − C + Salv(A/F)","€54,763.50"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 6)","−€402,051.59"],
+["Find the largest installed cost that would make System A break even.",5,"PW of all other flows","€1,387,878.31"],
+["Should the project be accepted on an annual-worth basis? Give its margin above or below zero.",4,"AW − 0","Yes. Difference: €54,763.50"]]],
+[6,3,"W7-3-02","EUAC and capital recovery","A fish processing operator in Bergen, Norway, is evaluating a project involving its stainless processing conveyor to address refrigeration and processing costs. Use a 5.2% effective annual MARR. System A: NOK 12,076,800 installed cost; NOK 3,623,000 first savings; NOK 869,500 annual operating cost; NOK 1,690,800 salvage at the end of its service life (Year 3). System B: NOK 14,129,900 installed cost; NOK 4,226,900 first savings; NOK 664,200 annual operating cost; NOK 2,294,600 salvage at the end of its service life (Year 3). Recurring flows are at year-end. Yearly savings remain constant.",[
+["Find annual capital recovery for both systems.",6,"CR = I(A/P, i, n) − Salv(A/F, i, n)","A: NOK 3,916,050.98; B: NOK 4,481,639.60"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 3)","−NOK 2,359,018.23"],
+["Find the signed annual worth of each system at the stated MARR.",5,"AW = −CR + S − C","A: −NOK 1,162,550.98; B: −NOK 918,939.60"],
+["Which system has the higher signed annual worth? Give the difference.",4,"higher − lower","B. Difference: NOK 243,611.38"]]],
+[6,3,"W7-3-03","Repeatable unequal lives","An offshore wind services operator in Aarhus, Denmark, is evaluating a project involving its gearbox workshop equipment to address gearbox overhaul time. Use a 4.95% effective annual MARR. System A: DKK 7,700,400 installed cost; DKK 2,310,100 first savings; DKK 554,400 annual operating cost; DKK 1,078,100 salvage at the end of its service life (Year 6). System B: DKK 9,009,500 installed cost; DKK 2,695,100 first savings; DKK 423,500 annual operating cost; DKK 1,463,100 salvage at the end of its service life (Year 8). Recurring flows are at year-end. Yearly savings remain constant. The systems provide the same service and can be replaced on identical terms.",[
+["Find only the annual equivalent of System A's savings.",6,"uniform savings → AW = S","DKK 2,310,100"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 6)","−DKK 2,818,468.82"],
+["Find the signed annual worth of each system at the stated MARR.",5,"each over its own life","A: DKK 399,710.76; B: DKK 1,033,942.65"],
+["Which system has the higher signed annual worth? Give the difference.",4,"higher − lower","B. Difference: DKK 634,231.89"]]],
+[6,3,"W7-3-04","Fixed horizon with resale","An airport ground operations operator in Bremen, Germany, is evaluating a project involving its aircraft ground-power equipment to address auxiliary fuel use. Use a 5.9% effective annual MARR. System A: €949,500 installed cost; €284,900 first savings; €68,400 annual operating cost; €94,000 resale at the end of the study period (Year 10). System B: €1,110,900 installed cost; €332,300 first savings; €52,200 annual operating cost; €120,600 resale at the end of the study period (Year 10). Recurring flows are at year-end. Yearly savings remain constant. Both systems will be sold at the fixed Year 10 horizon, even if they could still operate. (Removal costs: A €38,900, B €59,800.)",[
+["Find the original resale proceeds before removal costs.",6,"net resale + removal cost","A: €132,900; B: €180,400"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 10)","−€505,823.69"],
+["Find the signed annual worth of each system at the stated MARR.",5,"−I(A/P) + S − C + Salv(A/F)","A: €95,269.03; B: €139,071.30"],
+["Which system has the higher signed annual worth? Give the difference.",4,"higher − lower","B. Difference: €43,802.27"]]],
+[6,3,"W7-3-05","Future balance target","A packaging operator in Eindhoven, Netherlands, is evaluating a project involving its industrial compressor and air receiver to address compressed-air losses. Use a 5.85% effective annual MARR. System A: €996,200 installed cost; €298,900 first savings; €71,700 annual operating cost; €139,500 salvage at the end of its service life (Year 6). The alternative is to make no investment, with zero cash flows. Recurring flows are at year-end. Yearly savings remain constant.",[
+["Find System A's signed future worth.",6,"−I(F/P) + (S − C)(F/A) + Salv","€317,144.27"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 6)","−€354,239.90"],
+["Find the largest installed cost that would make System A break even.",5,"PW of all other flows","€1,221,681.90"],
+["Should the project be accepted on a future-worth basis? Give its margin above or below zero.",4,"FW − 0","Yes. Difference: €317,144.27"]]],
+[6,3,"W7-3-06","Operating-cost crossover","A railway maintenance operator in Eskişehir, Türkiye, is evaluating a project involving its bogie lift and inspection equipment to address vehicle time out of service. Use a 38.3% effective annual MARR. System A: TRY 4,680,000 installed cost; TRY 1,404,000 first savings; TRY 337,000 annual operating cost; TRY 655,200 salvage at the end of its service life (Year 3). System B: TRY 5,475,600 installed cost; TRY 1,638,000 first savings; TRY 257,400 annual operating cost; TRY 889,200 salvage at the end of its service life (Year 3). Recurring flows are at year-end. Yearly savings remain constant.",[
+["Find the annual operating cost that makes System B's annual worth equal to A's.",6,"solve AW_B = AW_A for C_B","TRY 135,549.48"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 3)","−TRY 547,263.13"],
+["Find the signed annual worth of each system at the stated MARR.",5,"−I(A/P) + S − C + Salv(A/F)","A: −TRY 1,662,379.34; B: −TRY 1,784,229.86"],
+["Which system has the higher signed annual worth? Give the difference.",4,"higher − lower","A. Difference: TRY 121,850.52"]]],
+[6,3,"W7-3-07","AW–FW equivalence","An automotive finishing operator in Turin, Italy, is evaluating a project involving its robotic spray booth to address paint waste. Use a 6.25% effective annual MARR. System A: €1,289,400 installed cost; €386,800 first savings; €92,800 annual operating cost; €180,500 salvage at the end of its service life (Year 4). The alternative is to make no investment, with zero cash flows. Recurring flows are at year-end. Yearly savings remain constant.",[
+["Find System A's future worth at Year 4 by moving the components directly.",6,"−I(F/P) + (S − C)(F/A) + Salv","−€171,833.64"],
+["Find the signed present worth of System A's operating costs.",10,"−C(P/A, i, 4)","−€319,729.51"],
+["Convert the verified future worth into an equivalent annual worth.",5,"AW = FW(A/F, i, 4)","−€39,134.31"],
+["Should the project be accepted on a present-worth basis? Give its margin above or below zero.",4,"PW = FW(P/F, i, 4)","No. Difference: €134,831.83"]]],
+[6,3,"W7-3-08","Annual ownership cost of a robotic welding cell","An automotive supply operator in Bursa, Türkiye, is reviewing a proposal for its robotic welding cell. The cell costs TRY 3,450,000 now and has a TRY 620,000 salvage value in Year 9. It costs TRY 365,000 per year to operate and saves TRY 1,810,000 per year. All recurring amounts occur at year end. MARR is 31% effective annually.",[
+["Find annual capital recovery.",6,"CR = I(A/P, i, 9) − Salv(A/F, i, 9)","TRY 1,154,167.93"],
+["Find the equivalent uniform annual cost.",10,"EUAC = CR + C","TRY 1,519,167.93"],
+["Find signed net annual worth.",5,"S − EUAC","TRY 290,832.07"],
+["Find the equivalent future worth at Year 9.",4,"AW(F/A, i, 9)","TRY 9,720,974.43"]]],
+[6,4,"W7-4-08","Compare two freezer lives by repeatable AW","A fish processing operator in Bergen, Norway, is reviewing a proposal for its belt freezer. Both freezers meet the same required processing capacity and can be replaced on identical terms. A costs NOK 7,300,000 and has an eight-year life, annual savings of NOK 2,080,000, annual operating costs of NOK 780,000 and salvage of NOK 840,000. B costs NOK 11,900,000 and has a twelve-year life, annual savings of NOK 2,600,000, annual operating costs of NOK 710,000 and salvage of NOK 1,440,000. Recurring cash flows occur at year end. MARR is 6.1% effective annually. The contract horizon is 24 years.",[
+["Find the signed PW for one cycle of each freezer.",0,"","A: NOK 1,263,944.53; B: NOK 4,566,538.79"],
+["Calculate annual worth over each freezer's own life.",0,"AW = PW(A/P, i, n)","A: NOK 204,346.80; B: NOK 547,673.26"],
+["Calculate FW at the common Year 24.",0,"FW = AW(F/A, i, 24)","A: NOK 10,524,229.24; B: NOK 28,206,161.81"],
+["Convert the common-horizon FW answers back to AW.",0,"AW = FW(A/F, i, 24)","A: NOK 204,346.80; B: NOK 547,673.26"],
+["Which freezer should be selected? Give its annual advantage.",0,"","B. Difference: NOK 343,326.46"]]],
+[6,4,"W7-4-04","Repeatable retrofit cycles under inflation (zor, isteğe bağlı)","A packaging operator in Eindhoven, Netherlands, is evaluating a project involving its industrial compressor and air receiver. Both alternatives provide equal service and can be repeated on identical real terms over a 12-year commitment. Cash flows occur at the end of each half-year k. The nominal annual market MARR is 5.556%, compounded monthly. General inflation is 2.6% effective annually. All input cash flows are in time-zero purchasing power. System A (4 years): capital €927,300; savings €250,400 at k=2, then +4.5% per half-year through k=4; reset to €287,500 at k=5, then +1.8% per half-year; maintenance €70,500 at k=1, then +€8,500 per half-year through k=5; reset to €62,100 at k=6, then +€10,700 per half-year; overhaul €111,300 at k=6; resale €120,600 at k=8. System B (6 years): capital €1,321,700; savings €356,900 at k=3, then +4.5% per half-year through k=5; reset to €409,700 at k=6, then +1.8% per half-year; maintenance €100,500 at k=1, then +€8,500 per half-year through k=6; reset to €88,600 at k=7, then +€10,700 per half-year; overhaul €158,600 at k=7; resale €171,800 at k=12.",[
+["Find the effective market rate and effective real rate per half-year.",0,"i_half = (1 + j/12)^6 − 1; f_half = (1.026)^0.5 − 1; Fisher","Market: 2.8104%; real: 1.4993% per half-year"],
+["Find the real present worth of one complete cycle for both systems.",0,"","A: €287,397.84; B: €1,089,781.65"],
+["Find the annual equivalent for each system on a real basis.",0,"","A: €77,356.88; B: €201,311.95"],
+["Verify the ranking using future worth at the end of the 12-year commitment.",0,"","A: €1,099,170.59; B: €2,860,458.80"],
+["Check the first post-reset saving in both monetary bases, then choose the preferred system.",0,"","Both give €266,883.65. Prefer B (higher real AW)."]]]
+];
+const PLAN=[
+ {d:"Pzt 7 Ara",u:4,lv:2,txt:"H5 · Level 2"},
+ {d:"Sal 8 Ara",u:4,lv:3,txt:"H5 · Level 3–4"},
+ {d:"Çar 9 Ara",u:0,txt:"H1 + H2"},
+ {d:"Per 10 Ara",u:2,txt:"H3"},
+ {d:"Cum 11 Ara",u:3,txt:"H4"},
+ {d:"Cmt 12 Ara",u:5,txt:"H6"},
+ {d:"Paz 13 Ara",u:6,txt:"H7 + hata listesi"}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let done={};try{done=JSON.parse(localStorage.getItem("ie425done")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("ie425done",JSON.stringify(done))}catch(e){}};
+const $=id=>document.getElementById(id);
+let cur=4;
+function prog(){const n=Q.filter(q=>done[q[2]]).length;$("pbar").style.width=(n/Q.length*100)+"%";$("ptxt").textContent=n+" / "+Q.length;
+ document.querySelectorAll(".tab").forEach((b,i)=>{const qs=Q.filter(q=>q[0]===i);b.querySelector("small").textContent=qs.filter(q=>done[q[2]]).length+"/"+qs.length})}
+function tabs(){$("tabs").innerHTML=U.map((u,i)=>`<button class="tab${i===cur?" on":""}" data-u="${i}">H${i+1}<small></small></button>`).join("")}
+function plan(){const t=new Date();const key=t.getDate();$("plan").innerHTML=PLAN.map(p=>`<button class="day${parseInt(p.d.split(" ")[1])===key?" on":""}" data-u="${p.u}"><small>${esc(p.d)}</small><span>${esc(p.txt)}</span><em>${Q.filter(q=>q[0]===p.u&&(p.lv===undefined||(p.lv===2?q[1]===2:q[1]>=3))).length+(p.u===0?Q.filter(q=>q[0]===1).length:0)} soru</em></button>`).join("")}
+function render(){const u=U[cur];const qs=Q.filter(q=>q[0]===cur);
+ $("main").innerHTML=`<div class="uhead"><h2>${esc(u.t)}</h2><p>${esc(u.d)}</p></div><div class="tip"><b>Hatırla:</b> ${u.tip}</div>`+
+ qs.map(q=>{const [,lv,id,m,story,parts]=q;const tot=parts.reduce((a,p)=>a+p[1],0);
+ return `<article class="q${done[id]?" done":""}" id="q-${id}"><div class="qh"><div><h3>${esc(m)}</h3><div class="meta"><span class="lv${lv===4?" l4":""}">Level ${lv}</span>${esc(id)}${tot?" · "+tot+" puan + diyagram":""}</div></div>
+ <label class="chk"><input type="checkbox" data-id="${id}"${done[id]?" checked":""}> Çözdüm</label></div>
+ <p class="story">${esc(story)}</p><p class="draw">a. Draw the signed cash-flow diagram from the stated viewpoint.</p>
+ <ol class="parts" start="1" type="a">${parts.map((p,i)=>`<li value="${i+2}">${esc(p[0])}${p[1]?` <span class="pts">${p[1]} pts</span>`:""}</li>`).join("")}</ol>
+ <details><summary>Cevap anahtarını göster</summary><div class="ans">${parts.map((p,i)=>`<div class="a"><b>${String.fromCharCode(98+i)}.</b>${p[2]?`<code>${esc(p[2])}</code><br>`:""}<span class="r">${esc(p[3])}</span></div>`).join("")}</div></details></article>`}).join("");
+ prog()}
+function go(i){cur=i;tabs();render();try{history.replaceState(null,"","#h"+(i+1))}catch(e){}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-u]");if(b){go(+b.dataset.u);if(b.classList.contains("day"))document.querySelector(".tabs").scrollIntoView({behavior:"smooth"})}});
+document.addEventListener("change",e=>{const c=e.target.closest("input[data-id]");if(!c)return;const id=c.dataset.id;if(c.checked)done[id]=1;else delete done[id];save();c.closest(".q").classList.toggle("done",c.checked);prog()});
+const h=/^#h([1-7])$/.exec(location.hash);if(h)cur=+h[1]-1;
+plan();tabs();render();
+window.addEventListener("hashchange",()=>{const m=/^#h([1-7])$/.exec(location.hash);if(m&&+m[1]-1!==cur)go(+m[1]-1)});
+}
+</script>
+</body>
+</html>
